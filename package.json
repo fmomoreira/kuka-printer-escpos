@@ -1,0 +1,80 @@
+{
+  "name": "@kuka-printer/escpos",
+  "version": "1.0.0",
+  "description": "Fast, reliable ESC/POS Bluetooth thermal printing (58mm & 80mm) for React Native and Expo with native Kotlin raw SPP transport, Base64/bitmap Floyd-Steinberg dithering, GS v 0 & ESC * 33 support, QR codes, and auto-reconnect.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./app.plugin": "./app.plugin.js"
+  },
+  "files": [
+    "dist",
+    "android/src",
+    "android/build.gradle",
+    "android/consumer-rules.pro",
+    "plugin/build",
+    "app.plugin.js",
+    "react-native.config.js",
+    "README.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fmomoreira/kuka-printer-escpos.git"
+  },
+  "homepage": "https://github.com/fmomoreira/kuka-printer-escpos#readme",
+  "bugs": {
+    "url": "https://github.com/fmomoreira/kuka-printer-escpos/issues"
+  },
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.plugin.json",
+    "clean": "rm -rf dist plugin/build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "escpos",
+    "esc-pos",
+    "thermal-printer",
+    "bluetooth-printer",
+    "58mm",
+    "80mm",
+    "pos",
+    "receipt-printer",
+    "dithering",
+    "base64",
+    "android",
+    "kotlin",
+    "kuka-printer"
+  ],
+  "author": "Kuka Printer Contributors",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.73.0"
+  },
+  "peerDependenciesMeta": {
+    "@expo/config-plugins": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@expo/config-plugins": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

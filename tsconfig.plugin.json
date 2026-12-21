@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "plugin/src",
+    "outDir": "plugin/build",
+    "noEmit": false
+  },
+  "include": ["plugin/src/**/*.ts"]
+}
