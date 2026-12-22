@@ -1,6 +1,6 @@
 {
   "name": "@kuka-printer/escpos",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fast, reliable ESC/POS Bluetooth thermal printing (58mm & 80mm) for React Native and Expo with native Kotlin raw SPP transport, Base64/bitmap Floyd-Steinberg dithering, GS v 0 & ESC * 33 support, QR codes, and auto-reconnect.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
