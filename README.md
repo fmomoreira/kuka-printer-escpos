@@ -389,6 +389,22 @@ com.kukaprinter.escpos.core.*     React Native-free Kotlin
 
 ---
 
+## Example app & Demo APK
+
+A complete Expo / React Native example app using **`@kuka-printer/escpos`** straight from npm (zero custom Kotlin) is available in [`example/`](./example):
+
+- **Download ready-to-install Android APK:** [GitHub Releases (`demo-v1.1.0-rc.1`)](https://github.com/fmomoreira/kuka-printer-escpos/releases/tag/demo-v1.1.0-rc.1)
+- Supports **58mm & 80mm** switching, Bluetooth discovery & auto-reconnect, text printing, **Gallery** photos, and **Camera** photos.
+
+```bash
+cd example
+npm install
+npx expo prebuild --platform android
+npx expo run:android
+```
+
+---
+
 ## Contributing
 
 This project is open-source and meant to grow with the community. See [CONTRIBUTING.md](./CONTRIBUTING.md) for issues and pull requests.

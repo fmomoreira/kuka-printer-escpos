@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Kuka Printer Demo",
+    "slug": "kuka-printer-demo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.kukaprinter.demo",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "@kuka-printer/escpos",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita acesso à galeria para imprimir fotos na impressora térmica.",
+          "cameraPermission": "Permita acesso à câmera para tirar fotos e imprimir na impressora térmica."
+        }
+      ]
+    ]
+  }
+}
