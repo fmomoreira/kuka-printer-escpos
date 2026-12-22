@@ -9,7 +9,15 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./app.plugin": "./app.plugin.js"
+    "./app.plugin": {
+      "types": "./app.plugin.d.ts",
+      "default": "./app.plugin.js"
+    },
+    "./app.plugin.js": {
+      "types": "./app.plugin.d.ts",
+      "default": "./app.plugin.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -18,6 +26,7 @@
     "android/consumer-rules.pro",
     "plugin/build",
     "app.plugin.js",
+    "app.plugin.d.ts",
     "react-native.config.js",
     "README.md",
     "CONTRIBUTING.md",
@@ -34,11 +43,11 @@
   },
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.plugin.json",
-    "clean": "rm -rf dist plugin/build",
+    "clean": "node -e \"const fs=require('node:fs');for(const p of ['dist','plugin/build'])fs.rmSync(p,{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepublishOnly": "npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "keywords": [
     "react-native",
@@ -63,6 +72,7 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@expo/config-plugins": ">=8.0.0",
     "react": ">=18.0.0",
     "react-native": ">=0.73.0"
   },

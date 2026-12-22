@@ -1,9 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-  <uses-permission
-    android:name="android.permission.BLUETOOTH_SCAN"
-    android:usesPermissionFlags="neverForLocation" />
-  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!--
+      Bluetooth Classic permissions for SPP printing.
+
+      ACCESS_FINE_LOCATION is intentionally not declared here. A library
+      manifest that sets android:maxSdkVersion="30" on that permission is merged
+      into the host app and can turn off GPS on Android 12+ (or fail the manifest
+      merger when the host declares the same permission without that cap).
+
+      Android 12+ discovery uses BLUETOOTH_SCAN with neverForLocation.
+      Apps that still scan on Android 11 and below should add
+      ACCESS_FINE_LOCATION themselves (the Expo config plugin does this on the
+      host manifest, where the app controls the cap).
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 </manifest>
