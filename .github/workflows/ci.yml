@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -41,3 +44,76 @@ jobs:
               exit 1
             fi
           done
+
+  kotlin-core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Compile and run pure-JVM Kotlin core JUnit tests
+        run: |
+          set -euo pipefail
+
+          KOTLIN_VERSION="2.0.21"
+          KOTLIN_ZIP_SHA256="0352c0a45bd22f80f6b26e485cd04da8047baa5de54865281fb9f89a4a7bcf2a"
+          JUNIT_SHA256="8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+          HAMCREST_SHA256="66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+
+          TOOLS_DIR="${RUNNER_TEMP:-/tmp}/kuka-kotlin-ci"
+          OUT_DIR="${TOOLS_DIR}/classes"
+          mkdir -p "$TOOLS_DIR" "$OUT_DIR"
+
+          curl -fsSL -o "${TOOLS_DIR}/kotlin-compiler-${KOTLIN_VERSION}.zip" \
+            "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip"
+          echo "${KOTLIN_ZIP_SHA256}  ${TOOLS_DIR}/kotlin-compiler-${KOTLIN_VERSION}.zip" | sha256sum -c -
+
+          curl -fsSL -o "${TOOLS_DIR}/junit-4.13.2.jar" \
+            "https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar"
+          echo "${JUNIT_SHA256}  ${TOOLS_DIR}/junit-4.13.2.jar" | sha256sum -c -
+
+          curl -fsSL -o "${TOOLS_DIR}/hamcrest-core-1.3.jar" \
+            "https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+          echo "${HAMCREST_SHA256}  ${TOOLS_DIR}/hamcrest-core-1.3.jar" | sha256sum -c -
+
+          unzip -qo "${TOOLS_DIR}/kotlin-compiler-${KOTLIN_VERSION}.zip" -d "$TOOLS_DIR"
+          KOTLINC="${TOOLS_DIR}/kotlinc/bin/kotlinc"
+          STDLIB="${TOOLS_DIR}/kotlinc/lib/kotlin-stdlib.jar"
+          JUNIT_CP="${TOOLS_DIR}/junit-4.13.2.jar:${TOOLS_DIR}/hamcrest-core-1.3.jar"
+
+          MAIN_ROOT="android/src/main/java/com/kukaprinter/escpos/core"
+          TEST_ROOT="android/src/test/java/com/kukaprinter/escpos/core"
+
+          mapfile -t MAIN_SOURCES < <(
+            find "$MAIN_ROOT" -name '*.kt' | sort | while IFS= read -r file; do
+              if grep -Eq '^import (android|androidx)\.' "$file"; then
+                continue
+              fi
+              printf '%s\n' "$file"
+            done
+          )
+          mapfile -t TEST_SOURCES < <(find "$TEST_ROOT" -name '*.kt' | sort)
+
+          if [ "${#MAIN_SOURCES[@]}" -eq 0 ] || [ "${#TEST_SOURCES[@]}" -eq 0 ]; then
+            echo "::error::No pure-JVM Kotlin sources or tests were found"
+            exit 1
+          fi
+
+          echo "Compiling ${#MAIN_SOURCES[@]} pure-JVM core sources and ${#TEST_SOURCES[@]} test files"
+          "$KOTLINC" -jvm-target 17 -cp "$JUNIT_CP" -d "$OUT_DIR" \
+            "${MAIN_SOURCES[@]}" "${TEST_SOURCES[@]}"
+
+          TEST_CLASSES=()
+          for file in "${TEST_SOURCES[@]}"; do
+            rel="${file#android/src/test/java/}"
+            cls="${rel%.kt}"
+            TEST_CLASSES+=("${cls//\//.}")
+          done
+
+          java -cp "${OUT_DIR}:${STDLIB}:${JUNIT_CP}" \
+            org.junit.runner.JUnitCore \
+            "${TEST_CLASSES[@]}"

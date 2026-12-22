@@ -21,7 +21,7 @@
   },
   "files": [
     "dist",
-    "android/src",
+    "android/src/main",
     "android/build.gradle",
     "android/consumer-rules.pro",
     "plugin/build",
@@ -29,6 +29,7 @@
     "app.plugin.d.ts",
     "react-native.config.js",
     "README.md",
+    "README.pt-BR.md",
     "CONTRIBUTING.md",
     "LICENSE",
     "CHANGELOG.md"
