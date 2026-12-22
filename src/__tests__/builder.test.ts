@@ -145,6 +145,16 @@ describe('EscPosBuilder', () => {
     expect(lastSize).toBeLessThan(rule.indexOf(0x3d));
   });
 
+  it('init restores full column wrapping after size(2, 2)', () => {
+    const bytes = new EscPosBuilder({ cols: 32 })
+      .size(2, 2)
+      .init()
+      .text('ABCDEFGHIJKLMNOPQRSTUVWXYZ012345')
+      .build();
+
+    expect(decodeLatin1(bytes)).toContain('ABCDEFGHIJKLMNOPQRSTUVWXYZ012345');
+  });
+
   it('encodes text with the selected code page', () => {
     const cp1252 = new EscPosBuilder().init().line('Não €').build();
     expect(Array.from(cp1252.slice(0, 7))).toEqual([0x1b, 0x40, 0x1c, 0x2e, 0x1b, 0x74, 16]);

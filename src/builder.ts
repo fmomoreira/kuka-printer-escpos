@@ -74,6 +74,8 @@ export class EscPosBuilder {
 
   /** Initializes printer (ESC @), cancels Chinese mode (FS .), and sets the selected code page. */
   init(): this {
+    // ESC @ returns the printer font to 1x1, so wrapping must follow that width.
+    this.widthMult = 1;
     this.buf.push(ESC, 0x40, FS, 0x2e);
     if (!this.removeAccents) {
       this.buf.push(ESC, 0x74, this.codePage & 0xff);
