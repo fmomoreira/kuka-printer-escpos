@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Verify npm pack contents
+        run: |
+          set -euo pipefail
+          output="$(npm pack --dry-run 2>&1)"
+          printf '%s\n' "$output"
+          required=(
+            dist/index.js
+            dist/index.d.ts
+            plugin/build/index.js
+            app.plugin.js
+            app.plugin.d.ts
+            android/build.gradle
+          )
+          for file in "${required[@]}"; do
+            if ! printf '%s\n' "$output" | awk '{print $NF}' | grep -Fxq "$file"; then
+              echo "::error::npm pack output is missing ${file}"
+              exit 1
+            fi
+          done
